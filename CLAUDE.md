@@ -55,8 +55,15 @@ comprueba».
 | Idiomas y rutas | `src/lib/i18n.ts` — español en `/`, inglés en `/en`, sin redirigir |
 | Configuración y enlace del chat | `src/lib/site.ts` |
 | Animaciones de scroll | `src/components/Motion.tsx` (GSAP) |
-| Enjambre | `src/lib/swarm.ts` + `src/components/Swarm.tsx` |
-| Consola del hero (React Flow) | `src/components/Consola.tsx` + `src/lib/consola.ts` — datos de muestra, **no** copy aprobado |
+| Guiones del demo y del agente del hero | `src/lib/demo.ts` — muestras, **no** copy aprobado; los recorren `Demo.tsx` y `HeroChat.tsx` |
+| Consola (React Flow), en «Tu consola» | `src/components/Consola.tsx` + `src/lib/consola.ts` — datos de muestra, **no** copy aprobado |
+| Carrusel, armador, botón flotante | `Carrusel.tsx`, `Armador.tsx`, `Fab.tsx` |
+| Fotos del equipo | `public/equipo/` |
+
+La portada es la **v2** (2026-11-30), portada desde el artefacto «RX83 Agencia de IA» para que
+se vea, diga y se comporte igual. La hoja conserva el orden de reglas del artefacto: las de
+abajo pisan a las de arriba. Antes de limpiarla, compará contra el artefacto (DESIGN.md,
+«Cómo se comprueba»).
 
 ## Cuidado con
 
@@ -67,5 +74,7 @@ comprueba».
   salga del servidor.
 - **`prefers-reduced-motion` tiene que seguir apagando todo.** Es la última regla de
   `globals.css` y gana por orden; si agregás animación, comprobá que la respeta.
-- **El cursor propio y el enjambre se deciden por capacidad del dispositivo**
-  (`hover: none`, `pointer: coarse`), nunca por ancho.
+- **El cursor propio se decide por capacidad del dispositivo** (`hover: none`,
+  `pointer: coarse`), nunca por ancho.
+- **Nunca `npm run build` con el dev server corriendo.** Comparten `.next`: el dev server queda
+  sirviendo el build y deja de recargar. Si hace falta compilar, en una copia aparte del repo.

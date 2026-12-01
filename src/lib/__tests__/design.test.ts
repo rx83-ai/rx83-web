@@ -3,7 +3,7 @@
  *  Un documento que dice «usá tokens» lo cumple quien se acuerda. Esto falla el
  *  build. Cada bloque cita la sección de DESIGN.md que hace cumplir. */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
 import { CORTES_PERMITIDOS, complemento } from "../breakpoints";
@@ -99,12 +99,15 @@ describe("cortes (DESIGN.md · Responsive)", () => {
   });
 
   it("ningún ancho a mano en matchMedia", () => {
-    for (const archivo of [
-      "components/Cursor.tsx",
-      "components/Motion.tsx",
-      "components/ThemeToggle.tsx",
-      "lib/motionState.ts",
-    ]) {
+    // Todos los componentes y todo lib/: la lista fija de antes dejaba fuera
+    // cualquier archivo nuevo.
+    const archivos = ["components", "lib"].flatMap((dir) =>
+      readdirSync(fileURLToPath(new URL(`../../${dir}`, import.meta.url)))
+        .filter((f) => /\.tsx?$/.test(f))
+        .map((f) => `${dir}/${f}`),
+    );
+    expect(archivos.length).toBeGreaterThan(10);
+    for (const archivo of archivos) {
       const fuente = read(archivo);
       const aMano = [...fuente.matchAll(/matchMedia\(\s*["'`]([^"'`]*)["'`]/g)]
         .map((m) => m[1])

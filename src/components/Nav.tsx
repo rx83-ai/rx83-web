@@ -13,6 +13,7 @@ export function Nav({ idioma }: { idioma: Idioma }) {
       </a>
       <nav className="nav-links" aria-label={t.ui.navPrincipal}>
         <a className="nav-link" href="#servicios">{t.ui.servicios}</a>
+        <a className="nav-link nav-link--demo" href="#demo">{t.ui.demo}</a>
         <a className="nav-link" href="#como">{t.ui.como}</a>
         <ThemeToggle etiqueta={t.ui.tema} />
         <Idiomas idioma={idioma} etiqueta={t.ui.idiomas} />

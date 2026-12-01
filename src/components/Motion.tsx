@@ -8,7 +8,10 @@ import { isStill, setScrollProgress } from "@/lib/motionState";
 /* La coreografía se orquesta desde un solo sitio y opera sobre el DOM ya
    montado. Es deliberado: el movimiento cruza secciones (progreso del riel,
    marquesina con inercia, entrada encadenada) y repartirlo por componente
-   obligaría a sincronizarlos entre sí. */
+   obligaría a sincronizarlos entre sí.
+
+   Las piezas que tienen su propio guion —el agente del hero, el demo, el
+   carrusel, la consola— se animan solas en su componente. */
 export function Motion() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -19,6 +22,8 @@ export function Motion() {
 
     let rescued = false;
     const tickers: Array<(t: number, d: number) => void> = [];
+    /* lo que no es de GSAP —oyentes de ventana— y hay que quitar al desmontar */
+    const limpiar: Array<() => void> = [];
 
     /* Red de seguridad: nada puede dejar el contenido invisible. Si el reloj
        de animación no avanza —pestaña en segundo plano, equipo saturado,
@@ -30,13 +35,13 @@ export function Motion() {
         ScrollTrigger.getAll().forEach((st) => st.kill(false));
         gsap.globalTimeline.clear();
         gsap.set(
-          ".hero-h1 .line > span, [data-reveal], .ch, .ln > span, .nav, .hero-eyebrow, .hero-visual, .scroll-hint, .cta, .svc-idx, .svc-title, .step-n, .sec-label",
+          ".hero-h1 .line > span, [data-reveal], .ln > span, .nav, .hero-visual, .scroll-hint, .cta, .step-n",
           { clearProps: "all" },
         );
       } catch {
         /* da igual por qué falló: lo importante es que el contenido se vea */
       }
-      document.querySelectorAll<HTMLElement>(".swarm").forEach((el) => {
+      document.querySelectorAll<HTMLElement>(".fondo").forEach((el) => {
         el.style.opacity = "1";
       });
     }
@@ -55,8 +60,7 @@ export function Motion() {
     document.addEventListener("visibilitychange", onVis);
 
     const ctx = gsap.context(() => {
-      /* progreso global: el cuadrado que baja por el riel, y la rotación
-         del grafo, que lee el mismo valor */
+      /* progreso global: el cuadrado que baja por el riel */
       ScrollTrigger.create({
         start: 0,
         end: "max",
@@ -73,51 +77,30 @@ export function Motion() {
       });
 
       if (still) {
-        gsap.set(".swarm", { opacity: 1 });
+        gsap.set(".fondo", { opacity: 1 });
         return;
       }
 
       /* --- entrada: una sola coreografía --- */
       const words = document.querySelectorAll<HTMLElement>(".hero-h1 .line > span");
       gsap.set(words, { yPercent: 115 });
-      gsap.set(".hero-eyebrow, .hero-foot [data-reveal], .scroll-hint", { opacity: 0, y: 18 });
+      gsap.set(".hero-foot [data-reveal], .scroll-hint", { opacity: 0, y: 18 });
       gsap.set(".hero-visual", { opacity: 0, y: 28 });
       gsap.set(".nav", { opacity: 0, y: -14 });
 
       gsap
         .timeline({ delay: 0.15, defaults: { ease: "expo.out" } })
-        .fromTo(".hero-h1", { "--h1w": 400 }, { "--h1w": 800, duration: 1.9, ease: "power3.out" }, 0)
+        .fromTo(".hero-h1", { "--h1w": 320 }, { "--h1w": 700, duration: 1.9, ease: "power3.out" }, 0)
         .to(words, { yPercent: 0, duration: 1.25, stagger: 0.075 }, 0.05)
-        .to("#swarm", { opacity: 1, duration: 2.8, ease: "power2.out" }, 0.1)
+        .to(".hero .fondo", { opacity: 1, duration: 2.8, ease: "power2.out" }, 0.1)
         .to(".nav", { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, 0.5)
-        .to(".hero-eyebrow", { opacity: 1, y: 0, duration: 0.9 }, 0.35)
         .to(".hero-visual", { opacity: 1, y: 0, duration: 1.3 }, 0.55)
         .to(".hero-foot [data-reveal]", { opacity: 1, y: 0, duration: 1, stagger: 0.12 }, 0.65)
         .to(".scroll-hint", { opacity: 1, y: 0, duration: 0.8 }, 1);
 
-      /* ---------- partidores de texto ----------
-         Guardan el original en el dataset: volver a partir tras un cambio de
+      /* ---------- partidor de líneas ----------
+         Guarda el original en el dataset: volver a partir tras un cambio de
          ancho es idempotente y nunca duplica contenido. */
-      const partirCaracteres = (el: HTMLElement) => {
-        const orig = el.dataset.splitText ?? el.textContent ?? "";
-        el.dataset.splitText = orig;
-        el.textContent = "";
-        const palabras = orig.split(" ");
-        palabras.forEach((pal, i) => {
-          const w = document.createElement("span");
-          w.className = "pal";
-          for (const ch of pal) {
-            const c = document.createElement("span");
-            c.className = "ch";
-            c.textContent = ch;
-            w.appendChild(c);
-          }
-          el.appendChild(w);
-          if (i < palabras.length - 1) el.appendChild(document.createTextNode(" "));
-        });
-        return el.querySelectorAll(".ch");
-      };
-
       const partirLineas = (el: HTMLElement) => {
         const orig = el.dataset.lineasTexto ?? el.textContent ?? "";
         el.dataset.lineasTexto = orig;
@@ -151,15 +134,6 @@ export function Motion() {
         return el.querySelectorAll(".ln > span");
       };
 
-      /* --- títulos de sección: letra por letra, cayendo hacia el lector --- */
-      document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
-        gsap.from(partirCaracteres(el), {
-          yPercent: 70, opacity: 0, rotateX: -62, transformOrigin: "50% 100%",
-          duration: 0.9, ease: "expo.out", stagger: 0.016,
-          scrollTrigger: { trigger: el, start: "top 86%" },
-        });
-      });
-
       /* --- párrafos: línea por línea --- */
       document.querySelectorAll<HTMLElement>("[data-lineas]").forEach((el) => {
         const lineas = partirLineas(el);
@@ -173,7 +147,7 @@ export function Motion() {
       /* Otro ancho cambia dónde caen los saltos: se vuelve a partir y se deja
          visible, sin reanimar — reanimar a media página marea. */
       let reparto = 0;
-      addEventListener("resize", () => {
+      const alCambiarAncho = () => {
         clearTimeout(reparto);
         reparto = window.setTimeout(() => {
           document.querySelectorAll<HTMLElement>("[data-lineas]").forEach((el) => {
@@ -181,7 +155,9 @@ export function Motion() {
           });
           ScrollTrigger.refresh();
         }, 220);
-      });
+      };
+      addEventListener("resize", alCambiarAncho);
+      limpiar.push(() => { clearTimeout(reparto); removeEventListener("resize", alCambiarAncho); });
 
       /* --- revelados genéricos --- */
       document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
@@ -196,20 +172,19 @@ export function Motion() {
         });
       });
 
-      /* --- la banda con cámara aparece al entrar --- */
-      ["#swarm3"].forEach((sel) => {
-        const el = document.querySelector(sel);
-        if (!el?.parentElement) return;
-        gsap.to(sel, {
+      /* --- el fondo de la banda aparece al entrar --- */
+      const banda = document.querySelector(".banda");
+      if (banda) {
+        gsap.to(".banda .fondo", {
           opacity: 1,
           duration: 1.6,
           ease: "power2.out",
-          scrollTrigger: { trigger: el.parentElement, start: "top 85%" },
+          scrollTrigger: { trigger: banda, start: "top 85%" },
         });
-      });
+      }
 
-      /* --- cierre: el enjambre vuelve --- */
-      gsap.to("#swarm2", {
+      /* --- cierre: el fondo vuelve --- */
+      gsap.to(".close .fondo", {
         opacity: 1,
         duration: 2.0,
         ease: "power2.out",
@@ -227,6 +202,7 @@ export function Motion() {
         };
         measure();
         addEventListener("resize", measure);
+        limpiar.push(() => removeEventListener("resize", measure));
         ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => { vel = self.getVelocity(); } });
         const tick = () => {
           const boost = gsap.utils.clamp(-60, 60, vel / 120);
@@ -240,40 +216,6 @@ export function Motion() {
         tickers.push(tick);
       }
 
-      /* --- índices de servicio: scramble al entrar --- */
-      document.querySelectorAll<HTMLElement>(".svc-idx").forEach((el) => {
-        const final = el.textContent ?? "";
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 92%",
-          once: true,
-          onEnter: () => {
-            let n = 0;
-            const iv = setInterval(() => {
-              el.textContent = String(Math.floor(Math.random() * 90) + 10);
-              if (++n > 7) { clearInterval(iv); el.textContent = final; }
-            }, 45);
-          },
-        });
-      });
-
-      /* --- cada fila de servicio entra por partes y su raya se dibuja --- */
-      document.querySelectorAll<HTMLElement>(".svc").forEach((fila) => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: fila, start: "top 90%" } });
-        tl.fromTo(fila, { "--draw": 0 }, { "--draw": 1, duration: 0.8, ease: "power2.inOut" }, 0)
-          .to(fila, { "--draw": 0, duration: 0.6, ease: "power2.in" }, 0.85)
-          .from(fila.querySelector(".svc-idx"), { opacity: 0, x: -14, duration: 0.7, ease: "expo.out" }, 0.1)
-          .from(fila.querySelector(".svc-title"), { opacity: 0, y: 22, duration: 0.85, ease: "expo.out" }, 0.16);
-      });
-
-      /* --- diferenciadores: el cuadrado se estira antes que el texto --- */
-      document.querySelectorAll<HTMLElement>(".why-item").forEach((it) => {
-        gsap.from(it.querySelector(".why-t i"), {
-          scaleX: 0, transformOrigin: "left center", duration: 0.7, ease: "expo.out",
-          scrollTrigger: { trigger: it, start: "top 90%" },
-        });
-      });
-
       /* --- pasos: el número sube antes que el título --- */
       document.querySelectorAll<HTMLElement>(".step").forEach((st, i) => {
         gsap.from(st.querySelector(".step-n"), {
@@ -281,37 +223,6 @@ export function Motion() {
           scrollTrigger: { trigger: st, start: "top 92%" },
         });
       });
-
-      /* --- las etiquetas de sección derivan con el scroll --- */
-      document.querySelectorAll<HTMLElement>(".sec-label").forEach((lb) => {
-        const sec = lb.closest(".sec");
-        if (!sec) return;
-        gsap.fromTo(lb, { y: 26 }, {
-          y: -26, ease: "none",
-          scrollTrigger: { trigger: sec, start: "top bottom", end: "bottom top", scrub: 0.8 },
-        });
-      });
-
-      /* --- la luz de la fila sigue al cursor --- */
-      if (fine) {
-        document.querySelectorAll<HTMLElement>(".svc").forEach((fila) => {
-          fila.addEventListener("pointermove", (e) => {
-            const b = fila.getBoundingClientRect();
-            const x = ((e as PointerEvent).clientX - b.left) / b.width * 100;
-            fila.style.setProperty("--mx", `${x.toFixed(1)}%`);
-          }, { passive: true });
-        });
-      }
-
-      /* --- el hilo de los pasos se dibuja con el scroll --- */
-      const pasos = document.querySelector(".steps");
-      if (pasos) {
-        gsap.fromTo(pasos, { "--hilo": 0 }, {
-          "--hilo": 1,
-          ease: "none",
-          scrollTrigger: { trigger: pasos, start: "top 88%", end: "bottom 65%", scrub: 0.6 },
-        });
-      }
 
       /* --- botones magnéticos --- */
       if (fine) {
@@ -334,6 +245,7 @@ export function Motion() {
       removeEventListener("error", rescue);
       document.removeEventListener("visibilitychange", onVis);
       tickers.forEach((t) => gsap.ticker.remove(t));
+      limpiar.forEach((f) => f());
       ctx.revert();
     };
   }, []);

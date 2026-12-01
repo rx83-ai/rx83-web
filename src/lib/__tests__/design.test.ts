@@ -36,6 +36,9 @@ const sinComentarios = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 
+/** La paleta perla del logo oficial: los dos únicos colores que no son gris. */
+const MARCA = ["--brand-perla", "--brand-violeta"];
+
 describe("color (DESIGN.md · Carácter, Tokens)", () => {
   it("ningún literal de color dentro de un @media", () => {
     for (const { cond, body } of bloquesMedia(css)) {
@@ -44,13 +47,12 @@ describe("color (DESIGN.md · Carácter, Tokens)", () => {
     }
   });
 
-  it("el único literal de color de la hoja es --brand-dot", () => {
+  it("los únicos literales de color de la hoja son los de marca", () => {
     const lineas = sinComentarios(css)
       .split("\n")
       .filter((l) => COLOR_LITERAL.test(l))
       .map((l) => l.trim());
-    expect(lineas).toHaveLength(1);
-    expect(lineas[0]).toMatch(/^--brand-dot:/);
+    expect(lineas.map((l) => l.split(":")[0])).toEqual(MARCA);
   });
 });
 
@@ -139,8 +141,10 @@ describe("temas (DESIGN.md · Tokens)", () => {
     }
   });
 
-  it("--brand-dot no se redefine por tema", () => {
-    expect(tokens(bloqueClaroAttr)).not.toHaveProperty("--brand-dot");
-    expect(tokens(bloqueClaroMedia)).not.toHaveProperty("--brand-dot");
+  it("los colores de marca no se redefinen por tema", () => {
+    for (const token of MARCA) {
+      expect(tokens(bloqueClaroAttr)).not.toHaveProperty(token);
+      expect(tokens(bloqueClaroMedia)).not.toHaveProperty(token);
+    }
   });
 });

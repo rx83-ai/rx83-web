@@ -1,19 +1,21 @@
-import { site, whatsapp } from "@/lib/site";
+import { textos, type Idioma } from "@/lib/i18n";
+import { chatHref, site } from "@/lib/site";
 import { Logo } from "./Logo";
 
-export function Footer() {
+export function Footer({ idioma }: { idioma: Idioma }) {
+  const t = textos(idioma);
   return (
     <footer className="foot wrap">
       <div className="foot-top">
-        <div className="foot-logo"><Logo /></div>
-        <nav className="foot-nav mono" aria-label="Pie de página">
-          <a className="nav-link" href="#servicios">Servicios</a>
-          <a className="nav-link" href="#como">Cómo trabajamos</a>
-          <a className="nav-link" href={whatsapp.href} target="_blank" rel="noopener">WhatsApp</a>
+        <div className="foot-logo"><Logo id="pie" /></div>
+        <nav className="foot-nav mono" aria-label={t.ui.navPie}>
+          <a className="nav-link" href="#servicios">{t.ui.servicios}</a>
+          <a className="nav-link" href="#como">{t.ui.como}</a>
+          <a className="nav-link" href={chatHref(t.mensaje)} target="_blank" rel="noopener">{t.ui.hablemos}</a>
         </nav>
       </div>
       <div className="foot-bot mono">
-        <span>{site.name} · {site.city}</span>
+        <span>{t.nombre} · {site.city}</span>
         <span>{site.legal}</span>
       </div>
     </footer>

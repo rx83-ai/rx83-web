@@ -21,26 +21,31 @@ npm run dev
 | Qué | Dónde |
 | --- | --- |
 | Número de WhatsApp | `NEXT_PUBLIC_WHATSAPP_PHONE` en `.env.local`. Solo dígitos con indicativo. Sin él, el botón abre WhatsApp con el mensaje pero sin destinatario. |
-| Todo el copy | `src/lib/content.ts` |
-| Nombre, ciudad, metadatos | `src/lib/site.ts` |
+| El copy en español | `src/lib/content.ts` (aprobado) |
+| El copy en inglés | `src/lib/content.en.ts` (traducción propuesta, sin aprobar) |
+| Ciudad, razón social, enlace del chat | `src/lib/site.ts` |
 
 ## Estructura
 
 ```
 src/
   app/
-    layout.tsx     fuentes (next/font), metadatos, <html lang="es">
-    page.tsx       composición de las secciones
+    (es)/          layout raíz y portada en español, en /
+    (en)/en/       la portada en inglés, en /en; su layout raíz está en (en)/
     globals.css    tokens y estilos; manda la hoja, no los componentes
   components/      una sección por archivo; cliente solo donde hace falta
+    Raiz.tsx       lo que comparten los dos layouts: fuentes, <html lang>, metadatos
+    Portada.tsx    composición de las secciones, en el idioma que le pasen
   lib/
-    content.ts     el copy, como datos
-    site.ts        configuración y WhatsApp
+    i18n.ts        los idiomas, sus rutas y el tipo Contenido
+    content.ts     el copy en español, como datos
+    content.en.ts  el copy en inglés
+    site.ts        configuración y el enlace del chat
     motionState.ts estado compartido del movimiento, sin dependencias
     swarm.ts       el enjambre: simulación y bucle, sin React
 ```
 
-Componentes de cliente: `Swarm`, `Motion`, `Cursor`, `ThemeToggle`.
+Componentes de cliente: `Swarm`, `Motion`, `Cursor`, `ThemeToggle`, `Consola`.
 Todo lo demás se renderiza en el servidor.
 
 ## Decisiones que conviene conocer antes de tocar
@@ -55,13 +60,16 @@ automático se desincronizan.
 se invierte junto con él. Si cambiás uno sin el otro, los botones quedan de un
 color sobre sí mismo.
 
-**`--brand-dot` no sigue al tema.** Es lo único que conserva el azul `#2E5BFF`,
-y empareja con los SVG del logotipo. Se define una sola vez, a propósito.
+**Los colores de marca no siguen al tema.** `--brand-perla` y `--brand-violeta`
+son la paleta del logo oficial y los únicos colores que no son gris; se definen
+una sola vez, a propósito, y empatan con los SVG de `output/marca/`. Lo que sí
+cambia por tema es el degradado del logo, `--logo-a` / `--logo-b`: perla en
+oscuro, la tinta en claro. Cómo se usa el logo: `wiki/concepts/marca-rx83.md`.
 
 **La familia display solo tiene el eje `wght`** (Space Grotesk, 300–700).
 Cualquier `font-variation-settings` con `wdth` u `opsz` quedaría inerte sin
 aviso, y un valor fuera de rango se recorta en silencio. Cambiar de familia es
-una línea en `layout.tsx`: las variables se llaman `--font-display-src`,
+una línea en `components/Raiz.tsx`: las variables se llaman `--font-display-src`,
 `--font-body-src` y `--font-mono-src` justo para eso.
 
 **El fondo es un enjambre de agentes**, en lienzo 2D y sin librería 3D.
@@ -96,15 +104,16 @@ por palabra y después reconstruye. Es idempotente —el original vive en
 visibles sin reanimar. Si la coreografía no corre, el texto queda como párrafo
 normal.
 
-**La misma simulación, tres cámaras.** `fija` en hero y cierre, `cluster` en
-«Por qué RX83» —sigue el centroide de una escuadra— y `agente` en «Cómo
-trabajamos» —montada sobre una unidad, rota con su rumbo y salta a otra cada
-5,5 s—. `Banda` es el envoltorio que pone lienzo, velo y rótulo alrededor de
+**La misma simulación, otra cámara.** `fija` en hero y cierre, y `cluster` en
+«Por qué RX83» —sigue el centroide de una escuadra—. `lib/swarm.ts` trae una
+tercera, `agente` —montada sobre una unidad, rota con su rumbo y salta a otra
+cada 5,5 s—, que estuvo en «Cómo trabajamos» hasta el 2026-11-09 y salió
+porque el salto era demasiado brusco. `Banda` es el envoltorio que pone lienzo, velo y rótulo alrededor de
 una sección. Dos detalles no obvios: el centroide en un toro se promedia sobre
 el círculo, no sobre las coordenadas; y al dibujar, cada agente se ubica en su
 copia más cercana a la cámara, o los vecinos saltan al cruzar el borde.
 
-El cursor aparta el enjambre en las tres cámaras: el puntero se convierte de
+El cursor aparta el enjambre con cualquier cámara: el puntero se convierte de
 pantalla a mundo deshaciendo la transformación de la toma.
 
 `lib/swarm.ts` es una **traducción directa** del motor de

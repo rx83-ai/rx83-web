@@ -30,7 +30,7 @@ export function Motion() {
         ScrollTrigger.getAll().forEach((st) => st.kill(false));
         gsap.globalTimeline.clear();
         gsap.set(
-          ".hero-h1 .line > span, [data-reveal], .ch, .ln > span, .nav, .hero-eyebrow, .scroll-hint, .cta, .svc-idx, .svc-title, .step-n, .sec-label",
+          ".hero-h1 .line > span, [data-reveal], .ch, .ln > span, .nav, .hero-eyebrow, .hero-visual, .scroll-hint, .cta, .svc-idx, .svc-title, .step-n, .sec-label",
           { clearProps: "all" },
         );
       } catch {
@@ -81,6 +81,7 @@ export function Motion() {
       const words = document.querySelectorAll<HTMLElement>(".hero-h1 .line > span");
       gsap.set(words, { yPercent: 115 });
       gsap.set(".hero-eyebrow, .hero-foot [data-reveal], .scroll-hint", { opacity: 0, y: 18 });
+      gsap.set(".hero-visual", { opacity: 0, y: 28 });
       gsap.set(".nav", { opacity: 0, y: -14 });
 
       gsap
@@ -90,6 +91,7 @@ export function Motion() {
         .to("#swarm", { opacity: 1, duration: 2.8, ease: "power2.out" }, 0.1)
         .to(".nav", { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, 0.5)
         .to(".hero-eyebrow", { opacity: 1, y: 0, duration: 0.9 }, 0.35)
+        .to(".hero-visual", { opacity: 1, y: 0, duration: 1.3 }, 0.55)
         .to(".hero-foot [data-reveal]", { opacity: 1, y: 0, duration: 1, stagger: 0.12 }, 0.65)
         .to(".scroll-hint", { opacity: 1, y: 0, duration: 0.8 }, 1);
 
@@ -194,8 +196,8 @@ export function Motion() {
         });
       });
 
-      /* --- las bandas con cámara aparecen al entrar --- */
-      ["#swarm3", "#swarm4"].forEach((sel) => {
+      /* --- la banda con cámara aparece al entrar --- */
+      ["#swarm3"].forEach((sel) => {
         const el = document.querySelector(sel);
         if (!el?.parentElement) return;
         gsap.to(sel, {

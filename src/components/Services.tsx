@@ -1,17 +1,16 @@
-import { services } from "@/lib/content";
+import { textos, type Idioma } from "@/lib/i18n";
 
-export function Services() {
+export function Services({ idioma }: { idioma: Idioma }) {
+  const { servicios } = textos(idioma);
   return (
     <section className="sec wrap" id="servicios">
       <div className="sec-head">
-        <p className="sec-label mono" data-reveal>[ 01 ] Servicios</p>
-        <h2 className="sec-title" data-split>
-          Ocho formas de poner la IA a trabajar en tu operación.
-        </h2>
+        <p className="sec-label mono" data-reveal>[ 01 ] {servicios.label}</p>
+        <h2 className="sec-title" data-split>{servicios.title}</h2>
       </div>
 
       <ol className="svc-list">
-        {services.map((s) => (
+        {servicios.items.map((s) => (
           <li className="svc" data-reveal key={s.idx}>
             <div className="svc-in">
               <span className="svc-idx mono">{s.idx}</span>

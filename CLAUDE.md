@@ -50,14 +50,21 @@ comprueba».
 | Todo el estilo | `src/app/globals.css` |
 | El sistema explicado | `DESIGN.md` |
 | Cortes permitidos | `src/lib/breakpoints.ts` |
-| Copy del sitio | `src/lib/content.ts` — texto aprobado, no se reescribe al pasar |
-| Configuración y WhatsApp | `src/lib/site.ts` |
+| Copy en español | `src/lib/content.ts` — texto aprobado, no se reescribe al pasar |
+| Copy en inglés | `src/lib/content.en.ts` — traducción propuesta, **sin aprobar** |
+| Idiomas y rutas | `src/lib/i18n.ts` — español en `/`, inglés en `/en`, sin redirigir |
+| Configuración y enlace del chat | `src/lib/site.ts` |
 | Animaciones de scroll | `src/components/Motion.tsx` (GSAP) |
 | Enjambre | `src/lib/swarm.ts` + `src/components/Swarm.tsx` |
+| Consola del hero (React Flow) | `src/components/Consola.tsx` + `src/lib/consola.ts` — datos de muestra, **no** copy aprobado |
 
 ## Cuidado con
 
 - **El copy no se toca sin que lo pidan.** `content.ts` lleva texto aprobado.
+- **Los dos idiomas se mueven juntos.** Si cambia una frase en `content.ts`, cambia su par en
+  `content.en.ts` en el mismo cambio; el tipo `Contenido` solo garantiza que tengan las mismas
+  claves. Cada idioma es su propio layout raíz (`app/(es)`, `app/(en)`) para que `<html lang>`
+  salga del servidor.
 - **`prefers-reduced-motion` tiene que seguir apagando todo.** Es la última regla de
   `globals.css` y gana por orden; si agregás animación, comprobá que la respeta.
 - **El cursor propio y el enjambre se deciden por capacidad del dispositivo**

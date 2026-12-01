@@ -18,10 +18,13 @@
    las dos versiones tienen que moverse juntas.
    ------------------------------------------------------------------ */
 import { isStill } from "./motionState";
+import type { Idioma } from "./i18n";
 
 export type Camara = "fija" | "cluster" | "agente";
 
 export type SwarmOpts = {
+  /** El idioma del rótulo de la cámara. */
+  idioma?: Idioma;
   grupos: number;
   densidad: number;
   max: number;
@@ -50,6 +53,9 @@ function crear(o: SwarmOpts) {
   let head!: Int32Array, next!: Int32Array;
   const modo = o.camara || 'fija', ZOOM = o.zoom || 1, CORTE = o.corte || 6;
   const cam = { x: 0, y: 0, z: 1, rot: 0, t: 0, idx: 0, grp: 0, etq: '', nueva: true };
+  const R = o.idioma === 'en'
+    ? { unidad: 'unit ', escuadra: 'squad ', enOperacion: ' in operation' }
+    : { unidad: 'unidad ', escuadra: 'escuadra ', enOperacion: ' en operación' };
   const ptr = { x: 0, y: 0, on: false };
 
   function meta(){ return {x:W*(0.08+Math.random()*0.84), y:H*(0.10+Math.random()*0.80)}; }
@@ -83,10 +89,10 @@ function crear(o: SwarmOpts) {
     cam.z=ZOOM*1.5;                       /* arranca abierta y se asienta: lee como foco */
     if(modo==='agente'){
       cam.idx=Math.floor(Math.random()*N); cam.grp=g[cam.idx];
-      cam.etq='unidad '+String(cam.idx).padStart(4,'0')+' · escuadra '+String(cam.grp+1).padStart(2,'0');
+      cam.etq=R.unidad+String(cam.idx).padStart(4,'0')+' · '+R.escuadra+String(cam.grp+1).padStart(2,'0');
     } else {
       cam.grp=Math.floor(Math.random()*GR);
-      cam.etq='escuadra '+String(cam.grp+1).padStart(2,'0')+' · '+GR+' en operación';
+      cam.etq=R.escuadra+String(cam.grp+1).padStart(2,'0')+' · '+GR+R.enOperacion;
     }
   }
   /* Centroide en un toro: promediar coordenadas da el punto equivocado
@@ -195,7 +201,7 @@ function crear(o: SwarmOpts) {
     if(!ini||!N) return;
     var cs=getComputedStyle(document.documentElement);
     var tinta=(cs.getPropertyValue('--swarm-ink')||'244,244,246').trim();
-    var azul=(cs.getPropertyValue('--brand-dot')||'#2E5BFF').trim();
+    var acento=(cs.getPropertyValue('--brand-violeta')||'#A48BFF').trim();
     var tam=o.tam/Math.max(1,Math.pow(cam.z,0.55));   /* al acercarse no se vuelven bloques */
     var radio=Math.hypot(W,H)/(2*cam.z)+40;           /* descarte: lo de fuera no se recorre */
     c.save();
@@ -212,14 +218,14 @@ function crear(o: SwarmOpts) {
       c.fill();
     }
     var lado=12/Math.max(1,Math.pow(cam.z,0.6));
-    c.strokeStyle=azul; c.lineWidth=1.2/Math.max(1,cam.z*0.6); c.beginPath();
+    c.strokeStyle=acento; c.lineWidth=1.2/Math.max(1,cam.z*0.6); c.beginPath();
     for(k=0;k<metas.length;k++){
       dx=corto(metas[k].x-cam.x,W); dy=corto(metas[k].y-cam.y,H);
       if(dx<-radio||dx>radio||dy<-radio||dy>radio) continue;
       c.rect(cam.x+dx-lado/2, cam.y+dy-lado/2, lado, lado);
     }
     c.stroke();
-    c.fillStyle=azul; c.beginPath();
+    c.fillStyle=acento; c.beginPath();
     for(k=0;k<metas.length;k++){
       dx=corto(metas[k].x-cam.x,W); dy=corto(metas[k].y-cam.y,H);
       if(dx<-radio||dx>radio||dy<-radio||dy>radio) continue;
@@ -236,7 +242,7 @@ function crear(o: SwarmOpts) {
     /* en cámara embarcada, la unidad que lleva la toma se marca */
     if(modo==='agente'){
       var i2=Math.min(cam.idx,N-1);
-      c.strokeStyle=azul; c.lineWidth=1.4/Math.max(1,cam.z*0.6);
+      c.strokeStyle=acento; c.lineWidth=1.4/Math.max(1,cam.z*0.6);
       var lr=tam*3.2;
       c.strokeRect(x[i2]-lr, y[i2]-lr, lr*2, lr*2);
     }

@@ -1,4 +1,4 @@
-import { tech } from "@/lib/content";
+import { textos, type Idioma } from "@/lib/i18n";
 import { marcas } from "@/lib/brandMarks";
 
 /** La marquesina es decorativa y se duplica para el bucle, así que va oculta
@@ -31,7 +31,8 @@ function Track() {
   );
 }
 
-export function TechMarquee() {
+export function TechMarquee({ idioma }: { idioma: Idioma }) {
+  const { tech } = textos(idioma);
   return (
     <section className="tech">
       <div className="wrap">

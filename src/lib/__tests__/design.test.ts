@@ -3,7 +3,7 @@
  *  Un documento que dice «usá tokens» lo cumple quien se acuerda. Esto falla el
  *  build. Cada bloque cita la sección de DESIGN.md que hace cumplir. */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
 import { CORTES_PERMITIDOS, complemento } from "../breakpoints";
@@ -36,6 +36,9 @@ const sinComentarios = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 
+/** La paleta perla del logo oficial: los dos únicos colores que no son gris. */
+const MARCA = ["--brand-perla", "--brand-violeta"];
+
 describe("color (DESIGN.md · Carácter, Tokens)", () => {
   it("ningún literal de color dentro de un @media", () => {
     for (const { cond, body } of bloquesMedia(css)) {
@@ -44,13 +47,12 @@ describe("color (DESIGN.md · Carácter, Tokens)", () => {
     }
   });
 
-  it("el único literal de color de la hoja es --brand-dot", () => {
+  it("los únicos literales de color de la hoja son los de marca", () => {
     const lineas = sinComentarios(css)
       .split("\n")
       .filter((l) => COLOR_LITERAL.test(l))
       .map((l) => l.trim());
-    expect(lineas).toHaveLength(1);
-    expect(lineas[0]).toMatch(/^--brand-dot:/);
+    expect(lineas.map((l) => l.split(":")[0])).toEqual(MARCA);
   });
 });
 
@@ -97,12 +99,15 @@ describe("cortes (DESIGN.md · Responsive)", () => {
   });
 
   it("ningún ancho a mano en matchMedia", () => {
-    for (const archivo of [
-      "components/Cursor.tsx",
-      "components/Motion.tsx",
-      "components/ThemeToggle.tsx",
-      "lib/motionState.ts",
-    ]) {
+    // Todos los componentes y todo lib/: la lista fija de antes dejaba fuera
+    // cualquier archivo nuevo.
+    const archivos = ["components", "lib"].flatMap((dir) =>
+      readdirSync(fileURLToPath(new URL(`../../${dir}`, import.meta.url)))
+        .filter((f) => /\.tsx?$/.test(f))
+        .map((f) => `${dir}/${f}`),
+    );
+    expect(archivos.length).toBeGreaterThan(10);
+    for (const archivo of archivos) {
       const fuente = read(archivo);
       const aMano = [...fuente.matchAll(/matchMedia\(\s*["'`]([^"'`]*)["'`]/g)]
         .map((m) => m[1])
@@ -139,8 +144,10 @@ describe("temas (DESIGN.md · Tokens)", () => {
     }
   });
 
-  it("--brand-dot no se redefine por tema", () => {
-    expect(tokens(bloqueClaroAttr)).not.toHaveProperty("--brand-dot");
-    expect(tokens(bloqueClaroMedia)).not.toHaveProperty("--brand-dot");
+  it("los colores de marca no se redefinen por tema", () => {
+    for (const token of MARCA) {
+      expect(tokens(bloqueClaroAttr)).not.toHaveProperty(token);
+      expect(tokens(bloqueClaroMedia)).not.toHaveProperty(token);
+    }
   });
 });

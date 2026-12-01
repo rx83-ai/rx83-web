@@ -1,19 +1,27 @@
-import { closing } from "@/lib/content";
-import { Cta } from "./Cta";
-import { Swarm } from "./Swarm";
+import { textos, type Idioma } from "@/lib/i18n";
+import { Armador } from "./Armador";
 
-export function Closing() {
+/** El cierre: el título corto en dos líneas —la segunda con el degradado—, y
+ *  «Arma tu sistema», que escribe en el mensaje del botón lo que la persona
+ *  marcó. Detrás, el mismo fondo sutil del hero. */
+export function Closing({ idioma }: { idioma: Idioma }) {
+  const t = textos(idioma);
+  const { cierre } = t;
   return (
     <section className="close">
-      <Swarm id="swarm2" opts={{ grupos: 18, densidad: 0.0042, max: 2400, tam: 2.2, sep: 8, ali: 26, coh: 36, tope: 18, vel: 70, fuerzaPtr: 520, radioPtr: 130 }} />
+      <div className="fondo hero-fondo fondo-cierre" aria-hidden="true" />
       <div className="veil" aria-hidden="true" />
       <div className="close-in wrap">
-        <h2 className="close-h" data-split>{closing.title}</h2>
-        <p className="close-p" data-reveal data-lineas>{closing.body}</p>
-        <div data-reveal>
-          <Cta large>Escríbenos por WhatsApp</Cta>
-          <p className="close-note mono">{closing.note}</p>
-        </div>
+        <h2 className="close-h close-h--2" data-reveal>
+          <span>{cierre.a}</span> <span className="sh-acc">{cierre.b}</span>
+        </h2>
+        <p className="close-p" data-lineas data-reveal>{cierre.cuerpo}</p>
+        <Armador
+          armador={cierre.armador}
+          mensaje={t.mensaje}
+          cta={t.hero.cta}
+          nota={cierre.nota}
+        />
       </div>
     </section>
   );

@@ -1,28 +1,43 @@
-import { steps } from "@/lib/content";
-import { Banda } from "./Banda";
+import { textos, type Idioma } from "@/lib/i18n";
+import { Cabecera } from "./Cabecera";
+import { Cara } from "./Cara";
 
-export function Steps() {
+/** «Cómo trabajamos»: cuatro tarjetas de igual alto, cada una con su escena
+ *  arriba —el mensaje, la hoja de ruta, el agente en vivo, la curva que
+ *  sube— y, abajo, lo que recibes en ese paso. */
+export function Steps({ idioma }: { idioma: Idioma }) {
+  const t = textos(idioma);
+  const { pasos } = t;
+  const escenas = [
+    <div key="0" className="mn mn-msg"><p><span>{pasos.maqueta.mensaje}</span></p></div>,
+    <div key="1" className="mn mn-pasos"><i className="on" /><b /><i /><b /><i /></div>,
+    <div key="2" className="mn mn-vivo">
+      <span className="mn-c"><Cara ojos="redondos" /></span>
+      <span className="mn-hora"><i /><span>{pasos.maqueta.activo}</span></span>
+    </div>,
+    <div key="3" className="mn mn-linea">
+      <svg viewBox="0 0 120 50" aria-hidden="true">
+        <path className="base" d="M2 48H118" />
+        <path className="l" d="M4 42 L30 36 L52 38 L76 24 L100 16 L114 6" />
+        <circle cx="114" cy="6" r="4" />
+      </svg>
+    </div>,
+  ];
   return (
-    <Banda
-      id="swarm4"
-      opts={{ grupos: 12, densidad: 0.0052, max: 2600, tam: 2.6, vel: 74, sep: 8, ali: 26, coh: 36, tope: 18, fuerzaPtr: 520, radioPtr: 130, camara: "agente", zoom: 5.0, corte: 5.5 }}
-    >
     <section className="sec wrap" id="como">
-      <div className="sec-head">
-        <p className="sec-label mono" data-reveal>[ 03 ] Cómo trabajamos</p>
-        <h2 className="sec-title" data-split>De un mensaje a un sistema operando.</h2>
-      </div>
+      <Cabecera datos={pasos.cabecera} mensaje={t.mensaje} />
 
       <ol className="steps">
-        {steps.map((s) => (
-          <li className="step" data-reveal key={s.n}>
+        {pasos.items.map((s, i) => (
+          <li className="step step--card" data-reveal key={s.n}>
+            <div className="step-vis" aria-hidden="true">{escenas[i]}</div>
             <span className="step-n mono">{s.n}</span>
-            <h3 className="step-t">{s.title}</h3>
-            <p className="step-b" data-lineas>{s.body}</p>
+            <h3 className="step-t">{s.titulo}</h3>
+            <p className="step-b" data-lineas>{s.cuerpo}</p>
+            <p className="step-r"><span className="mono">{pasos.recibes}</span><span>{s.recibe}</span></p>
           </li>
         ))}
       </ol>
     </section>
-    </Banda>
   );
 }

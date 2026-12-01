@@ -24,7 +24,7 @@ export function Cursor() {
     addEventListener("pointerdown", down);
     addEventListener("pointerup", up);
 
-    const targets = Array.from(document.querySelectorAll("a, button"));
+    const targets = Array.from(document.querySelectorAll("a, button, select"));
     const enter = () => { ts = 3.2; };
     const leave = () => { ts = 1; };
     targets.forEach((t) => { t.addEventListener("pointerenter", enter); t.addEventListener("pointerleave", leave); });
